@@ -1,0 +1,28 @@
+# segredos e config local
+.env
+*.pem
+*.key
+infra/wireguard/wg0.conf
+infra/home-assistant/configuration.yaml
+
+# dados/estado
+*.db
+*.sqlite3
+models/
+services/*/models/
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+
+# node / web-panel
+node_modules/
+services/web-panel/dist/
+services/web-panel/.vite/
+
+# sistema
+.DS_Store
+*.log

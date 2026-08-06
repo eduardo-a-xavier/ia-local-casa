@@ -1,0 +1,12 @@
+# Override para habilitar aceleração NVIDIA no Ollama.
+# Uso: docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d
+# Requer o NVIDIA Container Toolkit instalado no host.
+services:
+  ollama:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

@@ -1,0 +1,18 @@
+# HTTPS interno automático (Caddy usa sua própria CA local — sem depender
+# de Let's Encrypt/DNS público, já que este serviço nunca é exposto à
+# internet). Instale o certificado raiz do Caddy nos dispositivos dos 2
+# usuários para evitar avisos de "certificado não confiável".
+#
+# Troque {$DOMAIN} pelo valor definido em .env (ex.: casa.local).
+
+{$DOMAIN} {
+	tls internal
+
+	handle /api/* {
+		reverse_proxy core-api:8000
+	}
+
+	handle {
+		reverse_proxy web-panel:80
+	}
+}

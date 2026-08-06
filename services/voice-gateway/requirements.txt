@@ -1,0 +1,9 @@
+# Implementação real na Fase 2. Deixado documentado aqui para já refletir
+# as escolhas de stack do plano (ver docs/architecture.md).
+#
+# openwakeword       # detecção de wake word local
+# webrtcvad          # detecção de fim de fala (VAD)
+# faster-whisper     # speech-to-text local
+# piper-tts          # text-to-speech local
+# sounddevice        # captura/reprodução de áudio
+httpx>=0.27

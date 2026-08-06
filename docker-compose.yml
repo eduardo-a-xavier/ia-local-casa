@@ -1,0 +1,82 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ia-casa-ollama
+    restart: unless-stopped
+    volumes:
+      - ollama-data:/root/.ollama
+    networks:
+      - ia-casa-net
+    # Sem "ports:" publicado no host de propósito: só os outros containers
+    # desta rede interna falam com o Ollama.
+
+  home-assistant:
+    image: ghcr.io/home-assistant/home-assistant:stable
+    container_name: ia-casa-home-assistant
+    restart: unless-stopped
+    volumes:
+      - ./infra/home-assistant:/config
+    networks:
+      - ia-casa-net
+    # HA fica atrás do Caddy; não expor porta diretamente ao host.
+
+  core-api:
+    build: ./services/core-api
+    container_name: ia-casa-core-api
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - core-api-data:/data
+    depends_on:
+      - ollama
+      - home-assistant
+    networks:
+      - ia-casa-net
+
+  voice-gateway:
+    build: ./services/voice-gateway
+    container_name: ia-casa-voice-gateway
+    restart: unless-stopped
+    env_file: .env
+    depends_on:
+      - core-api
+    devices:
+      # ajuste para o dispositivo de áudio real da sua máquina/satélite
+      - /dev/snd:/dev/snd
+    networks:
+      - ia-casa-net
+
+  web-panel:
+    build: ./services/web-panel
+    container_name: ia-casa-web-panel
+    restart: unless-stopped
+    depends_on:
+      - core-api
+    networks:
+      - ia-casa-net
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: ia-casa-caddy
+    restart: unless-stopped
+    ports:
+      # única porta exposta ao host; acesso remoto passa pela VPN, que
+      # entrega o cliente nesta mesma LAN/subnet, nunca à internet pública.
+      - "443:443"
+    volumes:
+      - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile
+      - caddy-data:/data
+    depends_on:
+      - core-api
+      - web-panel
+    networks:
+      - ia-casa-net
+
+networks:
+  ia-casa-net:
+    driver: bridge
+
+volumes:
+  ollama-data:
+  core-api-data:
+  caddy-data:

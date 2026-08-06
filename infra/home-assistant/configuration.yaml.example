@@ -1,0 +1,19 @@
+# Copie para configuration.yaml dentro de infra/home-assistant/ (não
+# commitado - já está no .gitignore) e ajuste para os seus dispositivos.
+#
+# Boas práticas específicas deste projeto:
+# - Crie um usuário HA dedicado, NÃO-administrador, só para o core-api,
+#   e gere um Long-Lived Access Token para ele (Perfil > Segurança).
+# - Não exponha o Home Assistant diretamente à internet; ele só é
+#   alcançado pelo core-api, dentro da rede Docker interna.
+
+default_config:
+
+http:
+  # Confia apenas em requisições vindas da rede interna Docker/LAN/VPN.
+  use_x_forwarded_for: true
+  trusted_proxies:
+    - 172.16.0.0/12  # faixa padrão de redes Docker bridge
+
+# Adicione aqui as integrações dos seus dispositivos reais (Zigbee, Wi-Fi,
+# etc.) seguindo a documentação oficial do Home Assistant.

@@ -1,0 +1,19 @@
+# Copie para wg0.conf (NÃO commitar - já está no .gitignore) e preencha.
+# Configuração do lado SERVIDOR (roda no host doméstico).
+
+[Interface]
+PrivateKey = <server_private.key>
+Address = 10.10.0.1/24
+ListenPort = 51820
+
+# --- Peer: dispositivo 1 (ex.: celular do morador 1) ---
+[Peer]
+PublicKey = <device1_public.key>
+AllowedIPs = 10.10.0.2/32
+
+# --- Peer: dispositivo 2 (ex.: celular do morador 2) ---
+[Peer]
+PublicKey = <device2_public.key>
+AllowedIPs = 10.10.0.3/32
+
+# Adicione mais blocos [Peer] conforme adicionar dispositivos confiáveis.
