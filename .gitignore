@@ -1,14 +1,24 @@
 # segredos e config local
 .env
+.env.*
+!.env.example
 *.pem
 *.key
-infra/wireguard/wg0.conf
-infra/home-assistant/configuration.yaml
+infra/wireguard/*.conf
+
+# O Home Assistant grava estado, tokens e contas nesta pasta (volume
+# /config do docker-compose.yml): só o exemplo é versionado.
+infra/home-assistant/*
+!infra/home-assistant/configuration.yaml.example
 
 # dados/estado
 *.db
+*.db-shm
+*.db-wal
 *.sqlite3
-models/
+# modelos de IA baixados. Ancorado de propósito: um "models/" solto também
+# ignoraria o pacote Python services/core-api/app/models/.
+/models/
 services/*/models/
 
 # python
@@ -17,11 +27,14 @@ __pycache__/
 .venv/
 venv/
 *.egg-info/
+.pytest_cache/
+.ruff_cache/
 
 # node / web-panel
 node_modules/
 services/web-panel/dist/
 services/web-panel/.vite/
+*.tsbuildinfo
 
 # sistema
 .DS_Store

@@ -1,6 +1,6 @@
 # Roadmap
 
-## Fase 0 — Fundação (este commit)
+## Fase 0 — Fundação (estado atual)
 
 - Estrutura do repositório, `docker-compose.yml` (+ override de GPU),
   documentação (`docs/`), esqueleto do `core-api` (FastAPI), esqueleto do
