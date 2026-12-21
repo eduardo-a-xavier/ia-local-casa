@@ -10,7 +10,5 @@ router = APIRouter(tags=["ws"])
 @router.websocket("/ws/chat")
 async def chat_stream(websocket: WebSocket) -> None:
     await websocket.accept()
-    await websocket.send_json(
-        {"error": "Streaming de chat é Fase 1/3 — ver docs/roadmap.md"}
-    )
+    await websocket.send_json({"error": "Streaming de chat é Fase 1/3 — ver docs/roadmap.md"})
     await websocket.close()

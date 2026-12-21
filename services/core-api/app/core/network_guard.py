@@ -10,40 +10,53 @@ funciona sem proxy na frente. Na Fase 3, com o Caddy como reverse proxy,
 isso passa a ser o IP interno do container do Caddy — será necessário ler
 `X-Forwarded-For` de forma segura (só confiando nele quando a conexão
 TCP real vier do próprio Caddy) antes de colocar isso em produção.
+
+É um middleware ASGI puro, e não um `BaseHTTPMiddleware`, porque este
+último só intercepta HTTP: conexões WebSocket passariam sem checagem.
 """
 
 import ipaddress
 
-from fastapi import Request
-from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import JSONResponse
+from starlette.types import ASGIApp, Receive, Scope, Send
+from starlette.websockets import WebSocket
 
 from app.core.config import settings
 
 
-class NetworkGuardMiddleware(BaseHTTPMiddleware):
-    def __init__(self, app):
-        super().__init__(app)
+class NetworkGuardMiddleware:
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
         self._allowed_networks = [
             ipaddress.ip_network(settings.lan_cidr),
             ipaddress.ip_network(settings.wireguard_cidr),
         ]
 
-    async def dispatch(self, request: Request, call_next):
-        if request.url.path == "/health":
-            # liberado para healthcheck do Docker (loopback do container),
-            # não expõe nada sensível.
-            return await call_next(request)
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        # "lifespan" não tem cliente: é o próprio servidor subindo/descendo.
+        if scope["type"] not in ("http", "websocket"):
+            await self.app(scope, receive, send)
+            return
 
-        client_host = request.client.host if request.client else None
+        # /health é liberado para healthcheck do Docker (loopback do
+        # container), não expõe nada sensível.
+        is_health = scope["type"] == "http" and scope["path"] == "/health"
+        client = scope.get("client")
 
-        if client_host is None or not self._is_allowed(client_host):
-            return JSONResponse(
-                status_code=403,
-                content={"detail": "Origem fora da LAN/VPN autorizada"},
-            )
+        if is_health or (client is not None and self._is_allowed(client[0])):
+            await self.app(scope, receive, send)
+            return
 
-        return await call_next(request)
+        if scope["type"] == "websocket":
+            # Fechar antes do accept faz o servidor recusar o handshake (403).
+            await WebSocket(scope, receive, send).close(code=1008)
+            return
+
+        response = JSONResponse(
+            status_code=403,
+            content={"detail": "Origem fora da LAN/VPN autorizada"},
+        )
+        await response(scope, receive, send)
 
     def _is_allowed(self, client_host: str) -> bool:
         try:
