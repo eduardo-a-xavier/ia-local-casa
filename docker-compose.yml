@@ -36,7 +36,10 @@ services:
   voice-gateway:
     build: ./services/voice-gateway
     container_name: ia-casa-voice-gateway
-    restart: unless-stopped
+    # Fora do "up" padrão até a Fase 2: hoje o serviço só imprime um aviso e
+    # encerra, e exige /dev/snd no host. Uso: docker compose --profile voice up
+    profiles: ["voice"]
+    restart: on-failure
     env_file: .env
     depends_on:
       - core-api
@@ -59,6 +62,8 @@ services:
     image: caddy:2-alpine
     container_name: ia-casa-caddy
     restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:-casa.local}
     ports:
       # única porta exposta ao host; acesso remoto passa pela VPN, que
       # entrega o cliente nesta mesma LAN/subnet, nunca à internet pública.

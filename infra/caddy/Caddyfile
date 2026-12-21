@@ -8,7 +8,8 @@
 {$DOMAIN} {
 	tls internal
 
-	handle /api/* {
+	# handle_path remove o prefixo /api: o core-api expõe /chat, /auth etc.
+	handle_path /api/* {
 		reverse_proxy core-api:8000
 	}
 
